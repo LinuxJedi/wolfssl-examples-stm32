@@ -32,6 +32,12 @@ The boards are bolted together using M3 7mm bolts and M3 nuts. Five 12.7mm
 rubber feet are stuck onto this board to stop it slipping on surfaces it rests
 on.
 
+There is a 22mm x 10mm notch in the edge of the backboard behind the
+Tag-Connect port (J1). The alignment pins of a "no legs" Tag-Connect cable come
+through the PCB here, so a Tag-Connect retaining clip can be fitted to them and
+removed again without taking the backboard off. Keep the rubber feet clear of
+the notch.
+
 ## [wolfDemo_ST33](wolfDemo_ST33)
 
 This is a mikroBus click board design for the ST33K TPM chip.

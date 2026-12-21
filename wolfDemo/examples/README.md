@@ -29,6 +29,21 @@ IPS Display 2 Click, a square one, with `make DISPLAY2=1`. Each is its own
 build option and goes in either mikroBUS socket, so the board can have one
 of them or both.
 
+## [wolfPSA-zephyr](wolfPSA-zephyr)
+
+This is a benchmark of the PSA Crypto API on Zephyr, to show
+[wolfPSA](https://github.com/wolfSSL/wolfpsa) taking the place of Mbed TLS
+as Zephyr's PSA Crypto provider. The same application is built with each
+provider, and a third time with wolfPSA and the STM32 AES and HASH hardware.
+The builds all go on the board, where they take turns so that they can be
+compared. It needs no displays. `make setup` downloads Zephyr, wolfSSL
+and wolfPSA, then `make` and `make flash` build and flash it. See its
+[README](wolfPSA-zephyr/README.md) for details.
+
+Each result makes the wolf bark, and the results are output on the USB's
+UART at 115200bps in the format of the wolfCrypt benchmark. Hold BT2 during
+reset for an LED-only demo.
+
 ## [wolfTPM-bench](wolfTPM-bench)
 
 This runs the wolfTPM benchmark. It requires the wolfDemo ST33K TPM addon board
@@ -74,6 +89,13 @@ them as they run:
 
 An algorithm that a build does not have, such as AES-192 with the STM32
 hardware, shows as "-" in that build's tile.
+
+The [PSA Crypto benchmark](wolfPSA-zephyr/README.md) is shown in the same
+way. Its builds are the PSA Crypto providers, Mbed TLS, wolfPSA and wolfPSA
+with the STM32 hardware, so a wolfPSA tile has how many times faster it is
+than Mbed TLS. Where the
+firmware says that a provider does not have an algorithm, such as ML-KEM with
+Mbed TLS, its tile says "not available".
 
 It needs Python 3 with `pygame`, and `pyserial` if it is there. Nothing else
 is used at run time, so it works with no network, but install these while

@@ -1,0 +1,41 @@
+# Copyright (C) 2026 wolfSSL Inc.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# The Zephyr workspace of the wolfDemo PSA Crypto benchmark: Zephyr, what it
+# needs of its own modules for an STM32U5, and wolfSSL and wolfPSA as modules.
+# "make setup" makes the workspace from this.
+
+manifest:
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+    - name: wolfssl
+      url-base: https://github.com/wolfSSL
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: v4.5.1
+      import:
+        name-allowlist:
+          - cmsis
+          - cmsis_6
+          - hal_stm32
+          - mbedtls
+          - tf-psa-crypto
+          - tf-psa-crypto-drivers
+          - picolibc
+
+    # The master branches as they were when the benchmark was last run.
+    # wolfPSA needs a wolfSSL newer than 5.9.4.
+    - name: wolfssl
+      remote: wolfssl
+      revision: 6baa176a2ce920640eff2cf41a72484af227dcf5
+      path: modules/crypto/wolfssl
+    - name: wolfpsa
+      remote: wolfssl
+      revision: a479ba4280a31aa3d83e333636ab4a6a43fdf8e0
+      path: modules/crypto/wolfpsa
+
+  self:
+    path: manifest

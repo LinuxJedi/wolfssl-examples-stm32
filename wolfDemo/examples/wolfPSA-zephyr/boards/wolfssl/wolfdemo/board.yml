@@ -1,0 +1,6 @@
+board:
+  name: wolfdemo
+  full_name: wolfDemo
+  vendor: wolfssl
+  socs:
+    - name: stm32u585xx

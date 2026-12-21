@@ -1,0 +1,5 @@
+# Copyright (C) 2026 wolfSSL Inc.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+config BOARD_WOLFDEMO
+	select BOARD_EARLY_INIT_HOOK

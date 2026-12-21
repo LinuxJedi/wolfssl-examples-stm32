@@ -31,6 +31,10 @@ turns: standard C, with assembly, and with the STM32 hardware and assembly.
 For that, the tiles under the speedometer show the result of each build for
 the algorithm that has just been measured, side by side.
 
+The PSA Crypto benchmark in wolfPSA-zephyr prints the same lines, and its
+two builds are the PSA Crypto providers: Mbed TLS, then wolfPSA with how
+many times faster it is.
+
 It draws with pygame, in a window on a desktop or straight to the Linux
 framebuffer from the console of a Raspberry Pi. It is written for an original
 Pi Zero: everything that is drawn is made once at the start, and only the
@@ -78,6 +82,11 @@ THEME_SCALES = ("0.1 to 100 MiB/s, log scale", "1 to 3162 ops/s, log scale",
 
 V_W, V_H = 1920, 1080
 MARGIN = 48
+
+# What is next to the logo: the PSA Crypto benchmark says what it is in
+# its banner
+TITLE = "wolfCrypt benchmark"
+TITLE_PSA = "PSA Crypto benchmark"
 
 HEAD_RULE_Y = 100
 # The wolfSSL logo, which is looked for next to this script. The wolf is
@@ -1151,6 +1160,8 @@ class Dashboard(object):
         self.kept_runs = {}     # the last whole run of each build
         self.kept_totals = {}   # and how many results it had
         self.latest = {}        # the newest of each result, for each build
+        self.missing = {}       # what each build says it does not have
+        self.title = TITLE
         self.orphans = []       # the run before, when its build is not known
         self.total = 0          # results in a run, 0 until one has been seen
         self.results = []       # this run
@@ -1246,7 +1257,7 @@ class Dashboard(object):
         x += screen.text_width("wolf", 104)
         screen.text("SSL", 104, CYAN, x, 52)
         x += screen.text_width("SSL", 104)
-        screen.text("wolfCrypt benchmark", 40, GREY, x + 28, 60)
+        screen.text(self.title, 40, GREY, x + 28, 60)
         screen.text(self.info[0], 40, TEXT, V_W - MARGIN, 36, "r")
         line = self.info[1]
         if self.status:
@@ -1294,7 +1305,7 @@ class Dashboard(object):
                         level)
             screen.text("SSL", 120, CYAN, GAUGE_CX - 4, GAUGE_CY - 50, "l",
                         level)
-            screen.text("wolfCrypt benchmark", 46, CYAN, GAUGE_CX,
+            screen.text(self.title, 46, CYAN, GAUGE_CX,
                         GAUGE_CY + 30, "c", level)
             if self.build is not None:
                 screen.text(self.builds[self.build], 64, WHITE, GAUGE_CX,
@@ -1410,7 +1421,12 @@ class Dashboard(object):
             screen.text(name, 32, WHITE if running else GREY, x, y + 30,
                         clip_w=w)
             if r is None:
-                screen.text("-", 68, STALE, x, y + 80)
+                if shown and any(shown.key.startswith(name)
+                                 for name in self.missing.get(i, ())):
+                    screen.text("not available", 40, STALE, x, y + 86,
+                                clip_w=w)
+                else:
+                    screen.text("-", 68, STALE, x, y + 80)
                 continue
             screen.text(format_value(r.value), 68,
                         WHITE if running else mix(BLACK, TEXT, 0.72),
@@ -1665,10 +1681,12 @@ class Dashboard(object):
         if banner:
             self.start_run(line, now)
             return
-        m = re.match(r"wolfSSL (\S+) \((.*)\), benchmark run (\d+)", line)
+        # "wolfSSL 5.9.4 (CONFIG=hw), benchmark run 12", or from the PSA
+        # Crypto benchmark "Mbed TLS 4.1.1 (TF-PSA-Crypto 1.1.1), ..."
+        m = re.match(r"(\S.*?) (\S+) \((.*)\), benchmark run (\d+)", line)
         if m:
-            self.info[1] = "wolfSSL %s (%s)" % (m.group(1), m.group(2))
-            self.run = int(m.group(3))
+            self.info[1] = "%s %s (%s)" % m.group(1, 2, 3)
+            self.run = int(m.group(4))
             self.draw_header()
             return
         m = re.match(r"Build (\d+) of (\d+): (.+)$", line)
@@ -1681,6 +1699,13 @@ class Dashboard(object):
         if line.startswith("Benchmark complete"):
             self.end_run(now)
             return
+        # "ML-KEM 512    not available from Mbed TLS": every result with
+        # a name that starts like this
+        m = re.match(r"(.*\S)\s+not available from ", line)
+        if m:
+            self.missing.setdefault(self.build, set()).add(
+                " ".join(m.group(1).split()))
+            return
         r = parse_result(line)
         if r is not None:
             self.add_result(r, now)
@@ -1691,6 +1716,7 @@ class Dashboard(object):
         if line.startswith("wolfSSL "):
             line = line[8:]
         self.info[0] = line or self.info[0]
+        self.title = TITLE_PSA if "PSA Crypto" in line else TITLE
         if self.whole:
             # What there was of the last run, in front of the one before it
             # of the same build. A run that was joined part way through is
@@ -1745,6 +1771,7 @@ class Dashboard(object):
             self.kept_runs = {}
             self.kept_totals = {}
             self.latest = {}
+            self.missing = {}
             if names:
                 # The run before this one was of the build before this one
                 other = (index - 1) % len(names)

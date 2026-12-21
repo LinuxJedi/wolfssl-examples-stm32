@@ -1,0 +1,59 @@
+# Copyright (C) 2026 wolfSSL Inc.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+mainmenu "wolfDemo PSA Crypto benchmark"
+
+config BENCH_BUILDS
+	int "Builds of the benchmark in the flash"
+	default 1
+	range 1 4
+	help
+	  "make" puts a build of the benchmark for each PSA Crypto provider
+	  in the flash. Each runs the benchmark once and resets the MCU into
+	  the next one, see src/builds.c.
+
+config BENCH_BUILD
+	int "Place of this build in the flash, from 0"
+	default 0
+	range 0 3
+
+config BENCH_BUILD_SIZE
+	hex "Flash for each build"
+	default 0x100000
+
+config BENCH_BUILD_NAMES
+	string "The builds in the flash, in order, with a comma between them"
+	default ""
+
+config BENCH_MULTI
+	def_bool BENCH_BUILDS > 1
+	select SOC_RESET_HOOK
+	select REBOOT
+
+config BENCH_STM32_HW
+	bool "wolfCrypt uses the AES and HASH hardware of the STM32"
+	depends on WOLFSSL
+	select USE_STM32_HAL_CRYP
+	select USE_STM32_HAL_CRYP_EX
+	select USE_STM32_HAL_HASH
+	select USE_STM32_HAL_HASH_EX
+	help
+	  wolfCrypt's STM32 port, with the STM32Cube HAL that Zephyr has for
+	  its own drivers: AES and SHA-256 are done by the hardware, see
+	  src/user_settings.h.
+
+config BENCH_ONLY
+	string "Results to run, by the start of their names, commas between"
+	default "AES-128-CBC,AES-256-CBC,AES-128-GCM,AES-256-GCM,SHA-256,HMAC-SHA256" \
+		if BENCH_MULTI && BENCH_STM32_HW
+	default ""
+	help
+	  Empty for all of them. As one of the builds that take turns, the
+	  build with the STM32 hardware runs only what the hardware is for:
+	  the rest is the same code as the wolfPSA build before it.
+
+config BENCH_RUN_DELAY_MS
+	int "Pause between benchmark runs in ms"
+	default 5000
+
+source "Kconfig.zephyr"

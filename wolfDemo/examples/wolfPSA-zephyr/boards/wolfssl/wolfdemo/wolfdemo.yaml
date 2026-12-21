@@ -1,0 +1,13 @@
+identifier: wolfdemo
+name: wolfDemo
+type: mcu
+arch: arm
+toolchain:
+  - zephyr
+  - gnuarmemb
+ram: 768
+flash: 2048
+supported:
+  - gpio
+  - uart
+vendor: wolfssl

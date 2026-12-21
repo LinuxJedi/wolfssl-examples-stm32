@@ -1,0 +1,19 @@
+/*
+ * Copyright (C) 2026 wolfSSL Inc.
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * The last 4 KB of the SRAM is not Zephyr's: the builds of "make" keep
+ * there what they pass on to each other over a reset, see src/builds.c.
+ */
+
+/ {
+	kept: memory@200bf000 {
+		compatible = "mmio-sram";
+		reg = <0x200bf000 DT_SIZE_K(4)>;
+	};
+};
+
+&sram0 {
+	reg = <0x20000000 DT_SIZE_K(764)>;
+};
